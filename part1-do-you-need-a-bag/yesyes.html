@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bags — Arrange Them</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #000;
+      --fg: #fff;
+      --sub: #9aa0a6;
+      --bar: rgba(255,255,255,0.08);
+      --bar-border: rgba(255,255,255,0.12);
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Lexend", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Top nav */
+    .nav {
+      position: fixed;
+      top: 12px; left: 12px; right: 12px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      background: var(--bar);
+      border: 1px solid var(--bar-border);
+      border-radius: 0px;
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+    }
+    .nav a, .nav button {
+      color: var(--fg);
+      text-decoration: none;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 0px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+    }
+    .nav a:hover, .nav button:hover {
+      background: rgba(255,255,255,.06);
+      border-color: var(--bar-border);
+    }
+    .nav .right { display:flex; gap:8px; }
+
+    /* Canvas area for bags */
+    .canvas {
+      position: fixed;
+      inset: 0;
+      padding-top: 76px; /* space for nav */
+      overflow: hidden;  /* keep images inside viewport */
+    }
+
+    /* Bag items */
+    .bag {
+      position: absolute;
+      user-select: none;
+      -webkit-user-drag: none;
+      touch-action: none; /* enable custom pointer drag on touch */
+      cursor: grab;
+      transition: box-shadow .15s ease;
+      will-change: left, top, transform;
+      filter: drop-shadow(0 6px 18px rgba(0,0,0,.35));
+      outline: none;
+    }
+    .bag:active { cursor: grabbing; }
+    .bag:focus-visible {
+      outline: 2px dashed rgba(255,255,255,.7);
+      outline-offset: 2px;
+    }
+
+    .hint {
+      position: fixed; bottom: 12px; left: 12px;
+      color: var(--sub);
+      font-size: 12px;
+      opacity: .8;
+      background: rgba(255,255,255,.05);
+      padding: 6px 10px;
+      border-radius: 0px;
+      border: 1px solid var(--bar-border);
+      pointer-events: none;
+    }
+
+    @media (max-width: 560px) {
+      .nav { height: 48px; }
+      .canvas { padding-top: 68px; }
+    }
+
+
+
+
+
+        /* ===== Notes panel & tab ===== */
+    :root{
+    --notes-w: min(33.33vw, 520px);
+    --notes-bg: #fcfcfc;
+    --notes-fg: #0f0f0f;
+    --notes-border: rgba(0,0,0,.12);
+    --notes-shadow: 0 30px 60px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.35);
+    --tab-width: 26px;
+    --tab-height: 128px;
+    --tab-nudge: 8px;  /* how far the tab peeks on hover */
+    }
+
+    /* thin edge tab on the right */
+    .notes-tab{
+    position: fixed;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    width: var(--tab-width);
+    height: var(--tab-height);
+    background: #ffffff;
+    color: #111;
+    border: 1px solid var(--notes-border);
+    border-right: none;
+    border-radius: 0px 0 0 0px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.35);
+    display: grid;
+    place-items: center;
+    z-index: 2001; /* above nav */
+    cursor: pointer;
+    transition: transform .22s ease, box-shadow .22s ease;
+    }
+    .notes-tab:hover{ transform: translate(-var(--tab-nudge), -50%); }
+    .notes-tab:active{ box-shadow: 0 3px 12px rgba(0,0,0,.45); }
+    .notes-tab span{
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font: 600 12px/1 "Lexend", system-ui, sans-serif;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    }
+
+    /* slide-in panel */
+    .notes-panel{
+    position: fixed;
+    top: 0; right: 0;
+    width: var(--notes-w);
+    max-width: 100%;
+    height: 100dvh;
+    background: var(--notes-bg);
+    color: var(--notes-fg);
+    border-left: 1px solid var(--notes-border);
+    transform: translateX(100%);
+    transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease;
+    box-shadow: none;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    pointer-events: none; /* closed: don't block canvas drags */
+    }
+    .notes-panel.open{
+    transform: translateX(0);
+    box-shadow: var(--notes-shadow);
+    pointer-events: auto; /* open: interactive */
+    }
+
+    /* backdrop for outside-click close */
+    .notes-backdrop{
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.25);
+    opacity: 0;
+    transition: opacity .2s ease;
+    z-index: 1999;
+    }
+    .notes-backdrop.show{ opacity: 1; }
+    .notes-backdrop[hidden]{ display: none; }
+
+    /* header & content */
+    .notes-header{
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px 0 16px;
+    border-bottom: 1px solid var(--notes-border);
+    font: 600 14px/1 "Lexend", system-ui, sans-serif;
+    }
+    .notes-close{
+    border: 1px solid var(--notes-border);
+    background: transparent;
+    width: 32px; height: 32px;
+    border-radius: 0px;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    }
+    .notes-close:hover{ background: rgba(0,0,0,.06); }
+
+    .notes-content{
+    padding: 16px;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    }
+    .notes-content h1 {
+      font-size: 35px;     /* 👈 change this number to whatever size you want */
+     font-weight: 700;    /* bold */
+     margin: 0 0 14px;    /* space below the heading */
+     line-height: 1.3;
+    }
+    .notes-content h2{
+    margin: 10px 0 10px;
+    font: 600 24px/1.3 "Lexend", system-ui, sans-serif;
+    }
+    .notes-content p{
+    margin: 0 0 14px;
+    font: 400 14px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    /* small screens: panel becomes wider relative to viewport */
+    @media (max-width: 720px){
+    :root{ --notes-w: 88vw; }
+    .notes-tab{ height: 112px; }
+    }
+
+  </style>
+</head>
+<body>
+  <!-- NAV -->
+<!-- NAV -->
+<nav class="nav" role="navigation" aria-label="Page">
+    <a href="index.html" id="back-link" title="Back to landing">←</a>
+    <div class="right">
+      <a href="bag.html" title="Go to Bags">Bags</a>
+      <button id="reset">Reset layout</button>
+    </div>
+  </nav>
+  
+
+  <!-- STAGE -->
+  <div class="canvas" id="canvas" aria-live="polite"></div>
+
+  <div class="hint">Drag to move. Single-click to bring to front. Double-click to enlarge or shirnk a bag.</div>
+
+  <script>
+    (function () {
+      const COUNT = 25;
+      const canvas = document.getElementById('canvas');
+      const resetBtn = document.getElementById('reset');
+      let zTick = 10;
+    
+      const rand = (min, max) => Math.random() * (max - min) + min;
+    
+      function placeRandom(el) {
+        const area = canvas.getBoundingClientRect();
+        const rect = el.getBoundingClientRect();
+        const maxLeft = Math.max(0, area.width - rect.width);
+        const maxTop  = Math.max(0, area.height - rect.height);
+        el.style.left = Math.round(rand(0, maxLeft)) + 'px';
+        el.style.top  = Math.round(rand(0, maxTop)) + 'px';
+      }
+    
+      function bringToFront(el) {
+        el.style.zIndex = String(++zTick);
+      }
+      function toggleSize(el) {
+        const scaled = el.dataset.scaled === "true";
+        if (scaled) {
+            el.style.transform = `rotate(${rand(-6,6).toFixed(2)}deg) scale(1.2)`;
+        } else {
+            el.style.transform = `${el.style.transform.split("scale")[0]} scale(1.8)`; // 200% of 1.2
+        }
+        el.dataset.scaled = scaled ? "false" : "true";
+        }
+
+    
+      function attachDragHandlers(el) {
+        let drag = null;
+    
+        el.addEventListener('pointerdown', e => {
+          bringToFront(el);
+          const startLeft = parseFloat(el.style.left || '0');
+          const startTop  = parseFloat(el.style.top  || '0');
+          drag = { startLeft, startTop, x: e.clientX, y: e.clientY };
+          el.setPointerCapture(e.pointerId);
+          e.preventDefault();
+        });
+    
+        el.addEventListener('pointermove', e => {
+          if (!drag) return;
+          const dx = e.clientX - drag.x;
+          const dy = e.clientY - drag.y;
+    
+          const area = canvas.getBoundingClientRect();
+          const rect = el.getBoundingClientRect();
+    
+          let newLeft = drag.startLeft + dx;
+          let newTop  = drag.startTop + dy;
+    
+          newLeft = Math.min(Math.max(newLeft, 0), area.width - rect.width);
+          newTop  = Math.min(Math.max(newTop, 0), area.height - rect.height);
+    
+          el.style.left = newLeft + 'px';
+          el.style.top  = newTop  + 'px';
+        });
+    
+        el.addEventListener('pointerup', e => {
+          if (!drag) return;
+          try { el.releasePointerCapture(e.pointerId); } catch(_) {}
+          drag = null;
+        });
+    
+        // ✅ single click: bring to front
+        el.addEventListener('click', () => bringToFront(el));
+    
+        // ✅ double click: toggle size 200%
+        el.addEventListener('dblclick', () => toggleSize(el));
+      }
+    
+      const bags = [];
+      for (let i = 1; i <= COUNT; i++) {
+        const img = new Image();
+        img.src = `bag${i}.jpg`;
+        img.alt = `Bag ${i}`;
+        img.decoding = 'async';
+        img.loading = 'eager';
+        img.className = 'bag';
+        img.draggable = false;
+        img.tabIndex = 0;
+        img.style.zIndex = String(++zTick);
+        img.style.width = Math.round(rand(180, 420)) + 'px';
+        img.style.transition = 'transform 0.3s ease'; // smooth scaling
+        img.style.transform = `rotate(${rand(-6, 6).toFixed(2)}deg) scale(1.2)`;
+        img.dataset.scaled = "false";
+    
+        attachDragHandlers(img);
+        canvas.appendChild(img);
+        if (img.complete) {
+          placeRandom(img);
+        } else {
+          img.addEventListener('load', () => placeRandom(img));
+        }
+        bags.push(img);
+      }
+    
+      resetBtn.addEventListener('click', () => {
+        bags.forEach(b => {
+          b.style.width = Math.round(rand(180, 420)) + 'px';
+          b.style.transform = `rotate(${rand(-6, 6).toFixed(2)}deg) scale(1.2)`;
+          b.dataset.scaled = "false";
+          requestAnimationFrame(() => placeRandom(b));
+        });
+      });
+    
+      window.addEventListener('resize', () => {
+        const area = canvas.getBoundingClientRect();
+        bags.forEach(el => {
+          const rect = el.getBoundingClientRect();
+          let left = parseFloat(el.style.left || '0');
+          let top  = parseFloat(el.style.top  || '0');
+          left = Math.min(left, Math.max(0, area.width - rect.width));
+          top  = Math.min(top,  Math.max(0, area.height - rect.height));
+          el.style.left = left + 'px';
+          el.style.top  = top  + 'px';
+        });
+      });
+    })();
+    </script>
+    
+        <!-- Notes: right-edge tab + slide-in panel -->
+    <div class="notes-tab" id="notesTab" role="button"
+    aria-controls="notesPanel" aria-expanded="false" title="Open notes">
+    <span>notes</span>
+    </div>
+
+    <div class="notes-backdrop" id="notesBackdrop" hidden></div>
+
+    <aside class="notes-panel" id="notesPanel" aria-hidden="true">
+    <header class="notes-header">
+    <strong>Notes</strong>
+    <button id="closeNotes" class="notes-close" aria-label="Close notes">×</button>
+    </header>
+    <div class="notes-content">
+    <h1>CONSUMPTION MADE VISIBLE</h1>
+    <p>
+    Shopping bags may have started out as a simple utility, but over time they have 
+    transformed into a branding and marketing tool for all types of businesses. 
+    Many companies reinforce brand image through color, design, and unique logos so that their shopping bags can be recognized even from a distance.
+    </p> <br>
+    <h2>SHOPPING BAGS AS STATUS SYMBOLS IN FASHION</h2>
+    <p>
+        In the world of fashion, shopping bags have transcended their practical purpose to become 
+        coveted status symbols. High-end brands such as Chanel, Louis Vuitton, and Hermes have 
+        created iconic shopping bags that signify luxury and exclusivity. These bags, often 
+        made from premium materials and featuring distinctive designs, are instantly recognizable 
+        and sought after by fashion enthusiasts.
+    </p>
+    <p>
+        Carrying a designer shopping bag is a statement of wealth, taste, and access to 
+        exclusive brands. It signals affiliation with a particular social class and lifestyle,
+         making these bags desirable accessories in their own right. The trend of showcasing 
+         luxury shopping bags has also fueled the resale market, where vintage and limited-edition 
+         bags can fetch high prices.
+    </p> <br>
+    <h2>SHOPPING BAGS IN SOCIAL MEDIA TRENDS</h2>
+    <p>Social media platforms like Instagram and Pinterest have amplified the role of shopping
+         bags in contemporary culture. Influencers and everyday users alike share photos of 
+         their shopping experiences, often highlighting distinctive bags from popular brands. 
+         These posts serve as endorsements, driving consumer interest and brand awareness.
+    </p>
+    <p>
+        Hashtags like #ShoppingBag, #Unboxing, and #HaulVideos have become popular trends, where
+        users showcase their latest purchases and the accompanying shopping bags. These social 
+        media trends not only promote the brands but also create a sense of community among 
+        consumers who share similar tastes and lifestyles. 
+    </p>
+    </div>
+    </aside>
+
+    <script>
+        (function(){
+          const tab = document.getElementById('notesTab');
+          const panel = document.getElementById('notesPanel');
+          const closeBtn = document.getElementById('closeNotes');
+          const backdrop = document.getElementById('notesBackdrop');
+        
+          function openNotes(){
+            panel.classList.add('open');
+            panel.setAttribute('aria-hidden', 'false');
+            tab.setAttribute('aria-expanded', 'true');
+            backdrop.hidden = false;
+            tab.style.display = 'none'; // 👈 hide the tab when panel opens
+            requestAnimationFrame(() => backdrop.classList.add('show'));
+          }
+        
+          function closeNotes(){
+            panel.classList.remove('open');
+            panel.setAttribute('aria-hidden', 'true');
+            tab.setAttribute('aria-expanded', 'false');
+            backdrop.classList.remove('show');
+            setTimeout(() => { 
+              backdrop.hidden = true; 
+              tab.style.display = 'grid'; // 👈 show the tab again after close animation
+            }, 200);
+          }
+        
+          tab.addEventListener('click', openNotes);
+          closeBtn.addEventListener('click', closeNotes);
+          backdrop.addEventListener('click', closeNotes);
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeNotes();
+          });
+        })();
+        </script>
+        
+        
+
+</body>
+</html>

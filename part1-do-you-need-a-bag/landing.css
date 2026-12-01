@@ -1,0 +1,296 @@
+:root {
+  --paper: #ffffff;
+  --ink: #111;
+  --burgundy: #ffffff;
+  --slot-width: clamp(260px, 62vw, 560px);
+  --receipt-max: 680px;
+  --radius: 14px;
+  --dur: 2200ms;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* Reset & base */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background:#ffffff;
+}
+
+body { font-family: "Nunito Sans", "Lexend", sans-serif; }
+
+/* Layout */
+.stage {
+  min-height: 100dvh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 28px 16px 48px;
+}
+.machine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+/* Printer slot */
+.slot {
+  width: var(--slot-width);
+  height: 24px;
+  border-radius: 18px;
+  background:
+    radial-gradient(60% 140% at 50% 160%, rgba(255,255,255,.6), rgba(255,255,255,0)),
+    linear-gradient(#0f0f0f, #2c2c2c);
+  position: relative;
+  z-index: 3;
+  margin: 0 auto;
+}
+.slot::after {
+  content: "";
+  position: absolute;
+  left: 6%; right: 6%; top: 6px;
+  height: 12px;
+  background: linear-gradient(#000, #1c1c1c);
+  border-radius: 10px;
+}
+
+/* Receipt wrap */
+.receipt-wrap {
+  width: 100%;
+  max-width: var(--receipt-max);
+  margin: -10px auto 0;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+}
+.receipt-wrap::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  top: -110px;
+  height: 110px;
+  background: var(--paper);
+  z-index: 4;
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+/* Receipt image */
+.receipt-img {
+  display: block;
+  width: 70%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 0 0 var(--radius) var(--radius);
+  --start-y: -80%;
+  --end-y: -12%;
+  transform: translateY(var(--start-y));
+  animation: print var(--dur) var(--ease) forwards;
+  pointer-events: none;
+  user-select: none;
+}
+@keyframes print {
+  from { transform: translateY(var(--start-y)); }
+  to   { transform: translateY(var(--end-y)); }
+}
+
+/* Buttons panel */
+.panel {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: -60px;
+  text-align: center;
+  opacity: 0;
+  animation: fadeIn .8s ease forwards;
+  animation-delay: calc(var(--dur) - 300ms);
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: min(12vw, 120px);
+  flex-wrap: wrap;
+}
+.buttons form { display: inline-block; margin: 0; }
+
+/* Text-only buttons */
+.btn {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: "Lexend", sans-serif;
+  font-size: clamp(28px, 6vw, 40px);
+  font-weight: 300;
+  text-transform: lowercase;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  line-height: 1.1;
+  transition: opacity .2s ease, transform .15s ease, text-underline-offset .2s ease;
+}
+.btn-yes { color: #000; }
+.btn-no { color: #000000; }
+
+.btn:hover { opacity: .65; transform: translateY(-2px); }
+.btn:active { opacity: .4; transform: translateY(0); }
+
+/* Focus styles */
+.btn:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 6px;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .receipt-img { animation: none; transform: translateY(var(--end-y)); }
+  .panel { animation: none; opacity: 1; }
+  .btn { transition: none; }
+}
+
+/* Small screens */
+@media (max-width: 420px) {
+  .panel { margin-top: -40px; }
+}
+
+/* ==== Small note button and panel ==== */
+/* 👇 Added fade-in with same delay as .panel */
+
+/* Replace the .note-tab animation with opacity-only */
+.note-tab {
+  position: fixed;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);  /* keep centering */
+  width: 26px;
+  height: 100px;
+  background: #111;
+  color: #fff;
+  border: 1px solid rgba(0,0,0,.2);
+  border-left: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 1000;
+
+  /* show with delay but don't touch transform */
+  opacity: 0;
+  animation: noteFade .8s ease forwards;
+  animation-delay: calc(var(--dur) - 300ms);
+}
+
+/* Opacity-only keyframes */
+@keyframes noteFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* (optional) for reduced motion users, show immediately */
+@media (prefers-reduced-motion: reduce){
+  .note-tab { animation: none; opacity: 1; }
+}
+
+
+.note-tab span {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font: 600 12px/1 "Lexend", system-ui, sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+/* Panel */
+.note-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: min(33.33vw, 420px);
+  max-width: 100%;
+  height: 100dvh;
+  background: #fcfcfc;
+  color: #0f0f0f;
+  border-right: 1px solid rgba(0,0,0,.12);
+  transform: translateX(-100%);
+  transition: transform .28s cubic-bezier(.2,.8,.2,1);
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.note-panel.open {
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.note-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.25);
+  opacity: 0;
+  transition: opacity .2s ease;
+  z-index: 1000;
+}
+.note-backdrop.show { opacity: 1; }
+.note-backdrop[hidden] { display: none; }
+
+.note-header {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  border-bottom: 1px solid rgba(0,0,0,.12);
+  font: 600 14px/1 "Lexend", system-ui, sans-serif;
+}
+.note-close {
+  border: 1px solid rgba(0,0,0,.2);
+  background: transparent;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+.note-close:hover { background: rgba(0,0,0,.06); }
+
+.note-content {
+  padding: 16px;
+  overflow: auto;
+  font: 400 14px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+/* Reduced motion: show tab immediately, no fades */
+@media (prefers-reduced-motion: reduce){
+  .note-tab { animation: none; opacity: 1; }
+}
+
+/* City Project: mirrored right-side chapter tab; keeps the original About tab untouched. */
+.city-part2-tab {
+  position: fixed; top: 50%; right: 0; transform: translateY(-50%);
+  width: 26px; height: 128px; background: #111; color: #fff;
+  border: 1px solid rgba(0,0,0,.2); border-right: 0;
+  display: grid; place-items: center; text-decoration: none;
+  cursor: pointer; z-index: 1000; opacity: 0;
+  animation: noteFade .8s ease forwards; animation-delay: calc(var(--dur) - 300ms);
+}
+.city-part2-tab span {
+  writing-mode: vertical-rl; text-orientation: mixed;
+  font: 600 12px/1 "Lexend", system-ui, sans-serif;
+  letter-spacing: .08em; text-transform: uppercase;
+}
+.city-part2-tab:hover, .city-part2-tab:focus-visible { background: #333; }
+@media (prefers-reduced-motion: reduce) { .city-part2-tab { animation: none; opacity: 1; } }

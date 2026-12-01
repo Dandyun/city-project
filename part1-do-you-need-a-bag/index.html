@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Do You Need a Bag? — Receipt Landing</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Nunito+Sans:wght@700;800&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="landing.css" />
+</head>
+<body>
+  <main class="stage" aria-label="Receipt landing">
+    <div class="machine">
+      <!-- Printer slot -->
+      <div class="slot" aria-hidden="true"></div>
+
+      <!-- Receipt image -->
+      <div class="receipt-wrap">
+        <img src="receipt image.png" alt="Printed receipt" class="receipt-img" />
+      </div>
+
+      <!-- Buttons appear after receipt animation -->
+      <div class="panel" role="group" aria-label="Choose your path">
+        <div class="buttons">
+          <form action="yes.html" method="get">
+            <button type="submit" class="btn btn-yes">yes</button>
+          </form>
+          <form action="no.html" method="get">
+            <button type="submit" class="btn btn-no">no</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Note tab and panel -->
+  <div class="note-tab" id="noteTab" role="button" aria-controls="notePanel" aria-expanded="false" title="Open note">
+    <span>About</span>
+  </div>
+
+  <a class="city-part2-tab" href="../part2-gradient-of-feeling/index.html" aria-label="Open City Part 2: Gradient of Feeling"><span>City Part 2</span></a>
+
+  <div class="note-backdrop" id="noteBackdrop" hidden></div>
+
+  <aside class="note-panel" id="notePanel" aria-hidden="true">
+    <header class="note-header">
+      <strong>About</strong>
+      <button id="closeNote" class="note-close" aria-label="Close note">×</button>
+    </header>
+    <div class="note-content">
+      <h1>About — Do You Need a Bag?</h1>
+      <p>
+      <strong>Do You Need a Bag?</strong> is an interactive digital project that invites visitors to pause and reconsider something we usually overlook: the simple paper shopping bag. Based on my publication City Collection, this website transforms a physical archive of bags found, carried, and discarded in New York City into a dynamic, reflective online experience.</p>
+      <p>Paper bags are more than just disposable containers — they are mobile advertisements, markers of consumption, and subtle signals of social identity. By following their journey from store counters to city streets, this project explores how these everyday objects shape the atmosphere of urban life and reveal our habits as consumers.</p>
+      <p>The question “Do you need a bag?” — so ordinary at checkout — becomes a moment of reflection here. Through motion, imagery, and choice, this website asks you to think about what lies behind that small decision: the systems of consumption, branding, waste, and value that define city life. Whether you answer yes or no, the experience encourages you to see the city’s paper bags not as trash or packaging, but as stories in motion — stories about who we are, what we value, and how we consume.
+      </p>
+      <br>
+      <br>
+      <br>
+      <p>Designed by Jiyun Chung</p>
+    </div>
+  </aside>
+
+  <script>
+    (function(){
+      const tab = document.getElementById('noteTab');
+      const panel = document.getElementById('notePanel');
+      const closeBtn = document.getElementById('closeNote');
+      const backdrop = document.getElementById('noteBackdrop');
+
+      function openNote(){
+        panel.classList.add('open');
+        panel.setAttribute('aria-hidden', 'false');
+        tab.setAttribute('aria-expanded', 'true');
+        backdrop.hidden = false;
+        requestAnimationFrame(() => backdrop.classList.add('show'));
+      }
+
+      function closeNote(){
+        panel.classList.remove('open');
+        panel.setAttribute('aria-hidden', 'true');
+        tab.setAttribute('aria-expanded', 'false');
+        backdrop.classList.remove('show');
+        setTimeout(() => { backdrop.hidden = true; }, 200);
+      }
+
+      tab.addEventListener('click', openNote);
+      closeBtn.addEventListener('click', closeNote);
+      backdrop.addEventListener('click', closeNote);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeNote();
+      });
+    })();
+  </script>
+
+</body>
+</html>

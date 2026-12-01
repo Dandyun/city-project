@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bags— Do You Need a Bag?</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #fff;
+    --fg: #000;
+    --bar: rgba(0,0,0,.06);
+    --bar-border: rgba(0,0,0,.14);
+  }
+
+  *{ box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body{
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Lexend", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    overflow: hidden; /* keep falls inside viewport */
+  }
+
+  /* Back arrow (top-left) */
+  .back-link{
+    position: fixed;
+    top: 12px; left: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px;
+    border: 1px solid var(--bar-border);
+    background: var(--bar);
+    border-radius: 0;
+    text-decoration: none;
+    color: var(--fg);
+    font-size: 20px;
+    z-index: 1001;
+  }
+  .back-link:hover{ background: rgba(0,0,0,.08); }
+
+  /* Reset button (top-right) */
+  .reset-btn{
+    position: fixed;
+    top: 12px; right: 12px;
+    z-index: 1001;
+    font-size: 14px;
+    letter-spacing: .02em;
+    padding: 8px 14px;
+    background: var(--bar);
+    color: var(--fg);
+    border: 1px solid var(--bar-border);
+    border-radius: 0;
+    cursor: pointer;
+  }
+  .reset-btn:hover{ background: rgba(0,0,0,.08); }
+
+  /* Big headline centered */
+  .headline{
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    pointer-events: none;
+    z-index: 0;
+    padding: 6vw;
+  }
+  .headline h1{
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: .02em;
+    font-size: clamp(28px, 10vw, 140px);
+    line-height: .95;
+    text-wrap: balance;
+  }
+
+  /* Falling layer */
+  .sky{
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* OUTER lane: fixed X & width; never animates (prevents flashing) */
+  .bag{
+    position: fixed;
+    top: 0; left: 0;
+    visibility: hidden;   /* revealed next frame after styles applied */
+    pointer-events: none;
+  }
+
+  /* INNER wrapper: only this animates translateY; rotation via CSS var */
+  .bag-inner{
+    position: relative;
+    will-change: transform;
+    backface-visibility: hidden;
+    transform: translate3d(0, -60vh, 0) rotate(var(--rot, 0deg));
+    animation-name: fall;
+    animation-duration: var(--dur, 7s);
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-fill-mode: both;  /* start at 0% pose immediately */
+    animation-play-state: running;
+  }
+
+  .bag-img{
+    display: block;
+    width: 100%;
+    height: auto;
+    pointer-events: auto;  /* clickable for pause */
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  /* Fall straight through; no opacity or scale changes */
+  @keyframes fall{
+    0%   { transform: translate3d(0, -60vh, 0) rotate(var(--rot, 0deg)); }
+    100% { transform: translate3d(0, 120vh, 0) rotate(var(--rot, 0deg)); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .bag-inner{ animation: none; transform: none; }
+  }
+
+  /* ===== Notes: right-edge tab + slide-in panel ===== */
+  .notes-tab{
+  position: fixed;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 120px;
+  background: #111;
+  color: #fff;
+  border: 1px solid rgba(0,0,0,.2);
+  border-right: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 2001;
+  border-radius: 0;
+  /* remove the transition since we don’t need motion */
+  transition: none;
+}
+.notes-tab:hover{ 
+  transform: translateY(-50%); /* keep it fixed in place */
+}
+
+
+  .notes-tab span{
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font: 600 12px/1 "Lexend", system-ui, sans-serif;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .notes-backdrop{
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.25);
+    opacity: 0;
+    transition: opacity .2s ease;
+    z-index: 1999;
+  }
+  .notes-backdrop.show{ opacity: 1; }
+  .notes-backdrop[hidden]{ display: none; }
+
+  .notes-panel{
+    position: fixed;
+    top: 0; right: 0;
+    width: min(33.33vw, 520px);
+    max-width: 100%;
+    height: 100dvh;
+    background: #0f0f0f;
+    color: #f8f8f8;
+    border-left: 1px solid rgba(255,255,255,.14);
+    transform: translateX(100%);
+    transition: transform .28s cubic-bezier(.2,.8,.2,1);
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    pointer-events: none; /* closed: let clicks through */
+  }
+  .notes-panel.open{
+    transform: translateX(0);
+    pointer-events: auto; /* open: interactive */
+  }
+
+  .notes-header{
+    height: 56px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px 0 16px;
+    border-bottom: 1px solid rgba(255,255,255,.14);
+  }
+  .notes-close{
+    border: 1px solid rgba(255,255,255,.14);
+    background: transparent;
+    width: 32px; height: 32px;
+    border-radius: 0;
+    cursor: pointer;
+    font-size: 18px; color: #fff;
+  }
+  .notes-close:hover{ background: rgba(255,255,255,.08); }
+
+  .notes-content{
+    padding: 16px;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .notes-content h2{
+    margin: 10px 0 10px;
+    font: 600 22px/1.3 "Lexend", system-ui, sans-serif;
+  }
+  .notes-content p{
+    margin: 0 0 14px;
+    font: 400 14px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color: #e9e9e9;
+  }
+
+  @media (max-width: 720px){
+    .notes-panel{ width: 88vw; }
+    .notes-tab{ height: 112px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Back arrow & Reset button -->
+  <a href="index.html" class="back-link" title="Back">←</a>
+  <button id="resetBtn" class="reset-btn">Reset layout</button>
+
+  
+  <!-- Headline -->
+  <div class="headline" aria-hidden="true">
+    <h1>Do You Need a BAG?</h1>
+  </div>
+
+  <!-- Falling layer -->
+  <div class="sky" id="sky" aria-hidden="true"></div>
+
+  <!-- Notes: right-edge tab + slide-in panel -->
+  <div class="notes-tab" id="notesTab" role="button"
+       aria-controls="notesPanel" aria-expanded="false" title="Open notes">
+    <span>notes</span>
+  </div>
+
+  <div class="notes-backdrop" id="notesBackdrop" hidden></div>
+
+  <aside class="notes-panel" id="notesPanel" aria-hidden="true">
+    <header class="notes-header">
+      <strong>Notes</strong>
+      <button id="closeNotes" class="notes-close" aria-label="Close notes">×</button>
+    </header>
+    <div class="notes-content">
+      <p>Paper bags are ordinary objects that quietly shape the city. Each bag acts as a 
+        mobile advertisement, displaying brand identity through material, logo, and color.
+         Carried through streets, they signal consumption patterns and even social 
+         status, from luxury bags that suggest exclusivity to plain brown ones that imply 
+         modesty. Even when discarded, they remain traces of the city’s culture of desire 
+         and waste. This collection frames the paper bag as both a material object and a 
+         social performance, revealing how something so simple can tell complex stories of urban life. </p>
+        <br>
+
+        <h2>THE BAG AS OBJECT</h2>
+        <br>
+        <p>In 1949 the Interstate Bag Company made a machine that could efficiently 
+            attach handles to paper shopping bags, making them inexpensive enough for 
+            retailers to give bags away for free. During this time, gas powered vehicles and trucks were 
+            becoming more common. </p>
+        <br>
+        <p>This idea soon transferred to shopping bags, as every customer carrying branded bag down the street is a 
+            marketing opportunity. By the late 1950’s, stores started to design shopping bags with their logos on them 
+            to help promote their brands. Branded shopping bags soon became a status symbol to consumers, who could proudly 
+            carry their designer shopping bags down the street to show off their taste and wealth. </p>
+        
+        <br>
+        <p>- Discreet luxury</p>
+        <p>- Anti-conspicuous consumption</p>
+        <p>- Minimalist packaging</p>
+        <br>
+        <p>This trend is a new shift in consumer behavior; while branded shopping bags are still considered a status 
+            symbol, consumers are realizing that these symbols are less important and superficial in tough times. </p>
+        <p>Retailers could give their customers a better shopping experience by providing functional paper bags to carry their goods home. 
+            All of these advances in the mass production of paper shopping bags eventually led to retail businesses using bags for 
+            marketing and branding purposes. </p>
+        </div>
+  </aside>
+
+<script>
+/* Falling bags — stable (no per-loop size changes), no flash */
+(function(){
+  const COUNT = 15;       // b1.png … b15.png
+  const MIN_W = 140;       // px  (size variety at spawn/reset)
+  const MAX_W = 300;      // px
+  const MIN_D = 4.8;      // s   (overall speed range)
+  const MAX_D = 8.5;      // s
+  const MIN_ROT = -7;     // deg
+  const MAX_ROT = 7;      // deg
+
+  const sky = document.getElementById('sky');
+  const resetBtn = document.getElementById('resetBtn');
+  const lanes = [];
+  const inners = [];
+
+  const rand = (a,b) => Math.random() * (b - a) + a;
+
+  for (let i = 1; i <= COUNT; i++){
+    const lane = document.createElement('div');
+    lane.className = 'bag';
+
+    const inner = document.createElement('div');
+    inner.className = 'bag-inner';
+
+    const img = new Image();
+    img.className = 'bag-img';
+    img.src = `b/b${i}.png`;
+    img.alt = `bag ${i}`;
+
+    inner.appendChild(img);
+    lane.appendChild(inner);
+
+    // set initial properties BEFORE append to avoid first-paint pop
+    assignInitial(lane, inner);
+
+    // append hidden → reveal next frame
+    sky.appendChild(lane);
+    requestAnimationFrame(() => { lane.style.visibility = 'visible'; });
+
+    // pause one bag on click
+    img.addEventListener('click', (e) => {
+      inner.style.animationPlayState = 'paused';
+      setTimeout(() => {
+        inner.style.animationPlayState = 'running';
+      }, 3000);
+      e.stopPropagation();
+    });
+
+    lanes.push(lane);
+    inners.push(inner);
+  }
+
+  // Randomize lane X, width, rotation, duration ONCE (no changes during animation)
+  function assignInitial(lane, inner){
+    const vw = window.innerWidth;
+
+    // Fixed X lane (2vw padding each side)
+    lane.style.left = Math.round(((Math.random() * 96) + 2) / 100 * vw) + 'px';
+
+    // Width (constant for the whole fall; prevents layout flashes)
+    const w = Math.round(rand(MIN_W, MAX_W));
+    lane.style.width = w + 'px';
+
+    // Rotation & duration (constant while falling)
+    inner.style.setProperty('--rot', rand(MIN_ROT, MAX_ROT).toFixed(1) + 'deg');
+    inner.style.setProperty('--dur', rand(MIN_D, MAX_D).toFixed(2) + 's');
+  }
+
+  // Reset layout: reshuffle everything and restart from the top (still no flashes)
+  function resetLayout(){
+    inners.forEach((inner, idx) => {
+      const lane = lanes[idx];
+      assignInitial(lane, inner);
+
+      // restart the animation cleanly
+      inner.style.animation = 'none';
+      // force reflow
+      // eslint-disable-next-line no-unused-expressions
+      inner.offsetHeight;
+      // resume with CSS variables still applied
+      inner.style.animation = '';
+      inner.style.animationName = 'fall';
+      inner.style.animationTimingFunction = 'linear';
+      inner.style.animationIterationCount = 'infinite';
+      inner.style.animationFillMode = 'both';
+      inner.style.animationDuration = getComputedStyle(inner).getPropertyValue('--dur').trim() || '7s';
+    });
+  }
+
+  resetBtn.addEventListener('click', resetLayout);
+
+  // We intentionally do NOT change running positions on resize to avoid jumps.
+  // If you want to reshuffle on resize:
+  // window.addEventListener('resize', resetLayout);
+})();
+</script>
+
+<script>
+/* Notes panel behavior */
+(function(){
+  const tab = document.getElementById('notesTab');
+  const panel = document.getElementById('notesPanel');
+  const closeBtn = document.getElementById('closeNotes');
+  const backdrop = document.getElementById('notesBackdrop');
+
+  function openNotes(){
+    panel.classList.add('open');
+    panel.setAttribute('aria-hidden','false');
+    tab.setAttribute('aria-expanded','true');
+    backdrop.hidden = false;
+    tab.style.display = 'none';
+    requestAnimationFrame(() => backdrop.classList.add('show'));
+  }
+
+  function closeNotes(){
+    panel.classList.remove('open');
+    panel.setAttribute('aria-hidden','true');
+    tab.setAttribute('aria-expanded','false');
+    backdrop.classList.remove('show');
+    setTimeout(() => {
+      backdrop.hidden = true;
+      tab.style.display = 'grid';
+    }, 200);
+  }
+
+  tab.addEventListener('click', openNotes);
+  closeBtn.addEventListener('click', closeNotes);
+  backdrop.addEventListener('click', closeNotes);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNotes(); });
+})();
+</script>
+
+</body>
+</html>
+

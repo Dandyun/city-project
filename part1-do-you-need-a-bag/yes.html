@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Do You REALLY Need a Bag?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #000;
+      --fg: #fff;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Lexend", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      display: grid;
+      place-items: center;
+    }
+
+    main {
+      text-align: center;
+      padding: 24px;
+    }
+
+    h1 {
+      font-weight: 600;
+      font-size: clamp(28px, 6vw, 56px);
+      margin: 0 0 24px;
+      letter-spacing: 0.02em;
+      opacity: 0;
+      animation: fadeIn 900ms var(--ease) forwards;
+      animation-delay: 0ms;
+    }
+
+    .desc {
+      font-size: clamp(16px, 2vw, 20px);
+      font-weight: 300;
+      max-width: 600px;
+      margin: 0 auto 40px;
+      line-height: 1.6;
+      opacity: 0;
+      animation: fadeIn 900ms var(--ease) forwards;
+      animation-delay: 700ms;
+    }
+
+    .buttons {
+      display: inline-flex;
+      gap: clamp(16px, 6vw, 64px);
+      opacity: 0;
+      animation: fadeIn 900ms var(--ease) forwards;
+      animation-delay: 1400ms;
+    }
+    
+
+    .btn {
+      appearance: none;
+      border: none; 
+      background: transparent;
+      color: var(--fg);
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: clamp(30px, 2.8vw, 30px);
+      text-transform: lowercase;
+      cursor: pointer;
+      line-height: 1;
+      transition: transform .15s ease, opacity .15s ease;
+      outline: none; /* ✅ remove default outline */
+    }
+
+    .btn:hover { transform: translateY(-2px); opacity: .85; }
+    .btn:active { transform: translateY(0); opacity: .65; }
+    .btn:focus { outline: none; } /* ✅ remove focus outline */
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Do You <em>REALLY</em> Need a Bag?</h1>
+    <p class="desc">
+        It’s an opportunity to reduce waste and make a sustainable choice. 
+        Many bags can be reused, or you might already have one with you.
+    </p>
+    <div class="buttons" role="group" aria-label="Choose one">
+      <a class="btn" href="yesyes.html">yes</a>
+      <a class="btn" href="no.html">no</a>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gradient of Feeling</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Lora:wght@500&family=Manrope:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- LANDING 1 -->
+  <section id="landing-1" class="landing landing-1">
+    <!-- Navigation -->
+    <header class="site-nav">
+      <div class="nav-left">
+        <a class="nav-link city-part1-link" href="../part1-do-you-need-a-bag/index.html">CITY PART 1</a>
+        <span class="logo-mark">Gradient of Feeling</span>
+      </div>
+      <div class="nav-right">
+        <button class="nav-link" data-open-about>ABOUT</button>
+      </div>
+    </header>
+
+    <!-- Centered Layout -->
+    <div class="landing-1-inner">
+      <div class="circle-card">
+        <div class="circle-card-inner">
+          <h1 class="site-title">GRADIENT OF FEELING</h1>
+          <p class="site-subtitle">
+            An interactive study on how photography and lighting convey warmth,
+            distance, clarity, and ambiguity.
+          </p>
+        </div>
+      </div>
+
+      <div class="scroll-hint">
+        <span>Scroll to enter the light</span>
+        <span class="scroll-indicator"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT MODAL -->
+  <div class="modal-backdrop" id="about-modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="about-modal-title">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close">
+        ✕
+      </button>
+      <h2 id="about-modal-title">About Gradient of Feeling</h2>
+      <p>
+        <strong>Gradient of Feeling</strong> is a photography and interaction project
+        that experiments with how different lighting conditions change emotional
+        distance. Warm, cool, clear, and ambiguous light all shift how a city feels:
+        sometimes intimate, sometimes remote, sometimes calm, and sometimes
+        confusing.
+      </p>
+      <p>
+        This website works like a small “emotional dimmer,” letting visitors move
+        between lighting states and notice how mood, atmosphere, and visual clarity
+        transform with each change.
+      </p>
+    </div>
+  </div>
+
+  <!-- LANDING 2: INTERACTIVE LIGHT DIAL -->
+  <section id="landing-2" class="landing landing-2 state-warmth">
+    <div class="landing-2-inner">
+      <!-- LEFT: TEXT + DIAL + SLIDER -->
+      <div class="landing-2-left">
+        <div class="copy-block">
+          <p class="section-eyebrow">Gradient of Feeling</p>
+          <h2 class="state-heading" id="state-heading">Warmth</h2>
+          <!-- 서브타이틀은 동그라미 안에만 -->
+          <p class="state-description" id="state-description">
+            Warm light creates a sense of comfort and emotional closeness.
+            Amber and golden tones soften edges and make the city feel familiar,
+            almost like a memory.
+          </p>
+          <a href="warmth.html" class="state-cta" id="state-cta">
+            Enter Warmth
+          </a>
+        </div>
+
+        <div class="dial-area">
+          <div class="dial-circle">
+            <div class="dial-inner-glow"></div>
+            <div class="dial-ring"></div>
+            <div class="dial-label">
+              <div class="dial-label-inner">
+                <h3 class="dial-title" id="dial-title">Warmth</h3>
+                <p class="dial-subtitle" id="dial-subtitle">
+                  Soft, golden light that pulls the city closer.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="slider-wrap">
+            <label class="slider-label" for="light-slider">Lighting State</label>
+            <input
+              type="range"
+              id="light-slider"
+              class="light-slider"
+              min="0"
+              max="3"
+              step="1"
+              value="0"
+            />
+
+            <div class="slider-labels">
+              <button class="slider-label-item active" data-slider-label="0">
+                WARMTH
+              </button>
+              <button class="slider-label-item" data-slider-label="1">
+                DISTANCE
+              </button>
+              <button class="slider-label-item" data-slider-label="2">
+                CLARITY
+              </button>
+              <button class="slider-label-item" data-slider-label="3">
+                AMBIGUITY
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: HALF-SCREEN IMAGE (꽉 차게) -->
+      <div class="landing-2-right">
+        <img
+          src="images/warmth1.jpeg"
+          alt="Warm city light"
+          class="preview-image"
+          id="state-image"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- LANDING 3: 4-Quadrant Gallery -->
+  <section id="landing3" class="landing landing-modes-gallery">
+    <div class="modes-gallery-header">
+      <h2>Chapters in Light</h2>
+      <p>
+        A four-part gallery that brings together Warmth, Distance, Clarity, and Ambiguity.
+        Each quadrant slowly cycles through its photographs. Click to open a fullscreen gallery for that chapter.
+      </p>
+    </div>
+
+    <div class="modes-grid">
+      <!-- WARMTH -->
+      <button
+        class="mode-quadrant quadrant-warmth"
+        data-mode="warmth"
+        type="button"
+      >
+        <div class="mode-overlay"></div>
+        <div class="mode-label">
+          <span class="mode-tag">Warmth</span>
+        </div>
+      </button>
+
+      <!-- DISTANCE -->
+      <button
+        class="mode-quadrant quadrant-distance"
+        data-mode="distance"
+        type="button"
+      >
+        <div class="mode-overlay"></div>
+        <div class="mode-label">
+          <span class="mode-tag">Distance</span>
+        </div>
+      </button>
+
+      <!-- CLARITY -->
+      <button
+        class="mode-quadrant quadrant-clarity"
+        data-mode="clarity"
+        type="button"
+      >
+        <div class="mode-overlay"></div>
+        <div class="mode-label">
+          <span class="mode-tag">Clarity</span>
+        </div>
+      </button>
+
+      <!-- AMBIGUITY -->
+      <button
+        class="mode-quadrant quadrant-ambiguity"
+        data-mode="ambiguity"
+        type="button"
+      >
+        <div class="mode-overlay"></div>
+        <div class="mode-label">
+          <span class="mode-tag">Ambiguity</span>
+        </div>
+      </button>
+    </div>
+  </section>
+
+  <!-- FULLSCREEN LIGHTBOX FOR LANDING 3 -->
+  <div
+    class="mode-lightbox"
+    id="modeLightbox"
+    aria-hidden="true"
+  >
+    <button class="mode-lightbox-close" type="button" aria-label="Close">
+      ✕
+    </button>
+    <button
+      class="mode-lightbox-nav mode-lightbox-prev"
+      type="button"
+      aria-label="Previous image"
+    >
+      &#10094;
+    </button>
+    <button
+      class="mode-lightbox-nav mode-lightbox-next"
+      type="button"
+      aria-label="Next image"
+    >
+      &#10095;
+    </button>
+    <div class="mode-lightbox-inner">
+      <img
+        id="modeLightboxImage"
+        src=""
+        alt="Fullscreen gallery image"
+      />
+      <div class="mode-lightbox-caption">
+        <span id="modeLightboxLabel">Warmth</span>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-credit">
+  All photography and interface design by Jiyun Chung
+</footer>
+
+
+  <!-- Scripts -->
+  <script src="script.js"></script>
+</body>
+</html>
