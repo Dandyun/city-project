@@ -178,9 +178,9 @@ body { font-family: "Nunito Sans", "Lexend", sans-serif; }
   transform: translateY(-50%);  /* keep centering */
   width: 26px;
   height: 100px;
-  background: #111;
+  background: #ee7536;
   color: #fff;
-  border: 1px solid rgba(0,0,0,.2);
+  border: 1px solid #ee7536;
   border-left: none;
   display: grid;
   place-items: center;
@@ -294,3 +294,12 @@ body { font-family: "Nunito Sans", "Lexend", sans-serif; }
 }
 .city-part2-tab:hover, .city-part2-tab:focus-visible { background: #333; }
 @media (prefers-reduced-motion: reduce) { .city-part2-tab { animation: none; opacity: 1; } }
+
+/* Landing-only homepage link and updated orange backdrop */
+html,body{background:#ffffff}
+.city-home-link{position:fixed;top:23px;left:30px;z-index:1100;color:#EE7536;font:700 clamp(14px,1.45vw,20px)/1.1 'Lexend',sans-serif;letter-spacing:-.035em;text-decoration:none;transition:opacity .2s}
+.city-home-link:hover{opacity:.65}
+@media(max-width:600px){.city-home-link{top:17px;left:17px;font-size:14px}}
+
+/* Hide the home link while the landing About panel is open. */
+.city-home-link.hidden-while-about-open { opacity: 0; visibility: hidden; pointer-events: none; }

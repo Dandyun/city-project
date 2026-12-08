@@ -78,7 +78,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "Under cool illumination, streets feel quieter and more remote. Blue shadows create a reflective distance, inviting observation instead of closeness.",
       cta: "Enter Distance",
       href: "distance.html",
-      image: "images/distance2.jpg",
+      image: "images/distance2.JPG",
       className: "state-distance",
     },
     {
@@ -90,7 +90,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "Balanced light clears visual noise and reveals structure. These images allow the city to appear simple, steady, and breathable.",
       cta: "Enter Clarity",
       href: "clarity.html",
-      image: "images/clarity2.jpg",
+      image: "images/clarity2.JPG",
       className: "state-clarity",
     },
     {
@@ -102,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "Warm and cool tones overlap, reflections distort the scene, and moods blur. Ambiguous light holds multiple emotions at once.",
       cta: "Enter Ambiguity",
       href: "ambiguity.html",
-      image: "images/ambiguity6.jpg",
+      image: "images/ambiguity6.JPG",
       className: "state-ambiguity",
     },
   ];
